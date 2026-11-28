@@ -13,6 +13,19 @@ const tests = `
  user={id:'mesero-demo',rol:'mesero',nombre:'Demo'};token='fixture';view='nuevo';
  data={menu:{productos:[{id:'PROD-01',nombre:'Silpancho',area:'cocina',precio:'28.00'}]},mesas:[{numero:3}]};cart={'PROD-01':2};draft={nombre:'Ana',apellido:'Prueba',modalidad:'mesa',mesa:'3',observaciones:''};
  assert.ok(newOrder().includes('Bs 56.00'));assert.ok(newOrder().includes('Apellido'));assert.ok(newOrder().includes('required'));
+ assert.ok(!newOrder().includes('Envases previstos'));
+ user.rol='cajero';
+ draft.modalidad='para_llevar';
+ data.menu.productos.push(
+   {id:'PROD-03',nombre:'Trancapecho',area:'cocina',precio:'22.00'},
+   {id:'PROD-05',nombre:'Soda',area:'barra',precio:'8.00'}
+ );
+ cart={'PROD-01':4,'PROD-03':4,'PROD-05':2};
+ assert.ok(newOrder().includes('Bs 216.00'));
+ assert.ok(newOrder().includes('Envases previstos al confirmar: <strong>8</strong>'));
+ cart={'PROD-05':2};
+ assert.ok(!newOrder().includes('Envases previstos'));
+ user.rol='mesero';
  const p={uuid:uuid(),nombre_cliente:'Ana',apellido_cliente:'Prueba',modalidad:'mesa',mesa:3,detalles:[{producto_id:'PROD-01',cantidad:2,precio_unitario_esperado:'28.00'}]};
  saveQueue([{p,estado:'pendiente'}]);let seen=[];
  globalThis.fetch=async(path,o)=>{seen.push(JSON.parse(o.body).pedidos[0].uuid);throw Error('sin red')};
