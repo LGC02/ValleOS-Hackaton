@@ -1,0 +1,36 @@
+flowchart TD
+    A([Inicio]) --> B[Inicio de sesión y validación de permisos]
+    B --> C{Rol autorizado}
+    C -->|Mesero o cajero| D[Registrar nombre y apellido, modalidad, mesa y productos]
+    D --> E{Conexión al servidor}
+    E -->|No| F[Conservar pedido local con UUID]
+    F -->|Reconexión| G[Sincronizar pedido]
+    E -->|Sí| G
+    G --> H[Validar UUID, precios, recetas y stock dentro de transacción]
+    H --> I{Pedido válido}
+    I -->|No| J[Mostrar conflicto y solicitar corrección]
+    J --> D
+    I -->|Sí| K[Registrar pedido, descontar stock y crear comandas en PostgreSQL]
+    K --> L[Comanda cocina y/o barra]
+    C -->|Cocina o barra| M[Consultar comandas de su área]
+    L --> M
+    M --> N[Pendiente → En preparación → Listo]
+    N --> O{Todas las comandas listas}
+    O -->|No| M
+    O -->|Sí| P[Notificar y confirmar entrega]
+    K --> Q[Gestionar cobro en caja]
+    Q --> R[Confirmar efectivo o QR simulado]
+    P --> S{Entregado y pagado}
+    R --> S
+    S -->|Sí| T([Pedido finalizado])
+    K --> U[Evaluar stock mínimo]
+    U -->|Stock bajo| V[Alerta al administrador]
+    C -->|Administrador| W[Gestionar inventario, compras, mermas y precios]
+    V --> W
+    W --> X[Recalcular costos y márgenes]
+    X --> Y[Reportes y método tradicional]
+    Y --> Z{IA externa disponible}
+    Z -->|Sí| AA[Análisis y comparación con IA]
+    Z -->|No| AB[Mostrar resultados tradicionales]
+    AA --> AC[Revisión y decisión humana]
+    AB --> AC

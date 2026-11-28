@@ -30,6 +30,7 @@ type EntradaIA struct {
 	Historial json.RawMessage  `json:"precios_historicos"`
 	Ventas    json.RawMessage  `json:"cantidades_pedidas"`
 	Mermas    json.RawMessage  `json:"mermas"`
+	Evidencia EvidenciaIA      `json:"evidencia"`
 }
 
 func (s *Servicio) entrada(ctx context.Context) (EntradaIA, error) {
@@ -50,7 +51,7 @@ func (s *Servicio) entrada(ctx context.Context) (EntradaIA, error) {
 			if f < 0 {
 				f = 0
 			}
-			out.Stock = append(out.Stock, map[string]any{"id": id, "nombre": v.Nombre, "unidad": v.Unidad, "stock": v.Stock, "minimo": v.Minimo, "faltante": f, "costo_unitario": v.Costo.String(), "costo_reposicion_minimo": (dominio.Dinero(f) * v.Costo).Bs()})
+			out.Stock = append(out.Stock, map[string]any{"id": id, "nombre": v.Nombre, "proveedor_id": v.Proveedor, "unidad": v.Unidad, "stock": v.Stock, "minimo": v.Minimo, "faltante": f, "costo_unitario": v.Costo.String(), "costo_reposicion_minimo": (dominio.Dinero(f) * v.Costo).Bs()})
 		}
 		out.Historial, e = jsonList(c, `SELECT insumo_id,fecha,precio_unitario::text AS precio_unitario FROM precios_historicos WHERE aplicado ORDER BY fecha DESC LIMIT 100`)
 		if e != nil {
@@ -61,7 +62,10 @@ func (s *Servicio) entrada(ctx context.Context) (EntradaIA, error) {
 			return e
 		}
 		out.Mermas, e = jsonList(c, `SELECT insumo_id,sum(cantidad)::bigint AS cantidad FROM mermas GROUP BY insumo_id ORDER BY insumo_id`)
-		return e
+		if e != nil {
+			return e
+		}
+		return cargarEvidencia(c, &out, p)
 	})
 	return out, e
 }
@@ -88,11 +92,11 @@ func Tradicional(e EntradaIA) map[string]any {
 			ajustes = append(ajustes, map[string]any{"producto_id": v["id"], "precio_actual": p.Bs(), "precio_para_margen_55": target.Bs(), "margen_actual": v["margen_bruto"], "accion": "Evaluar ajuste; no automático"})
 		}
 	}
-	return map[string]any{"metodo": "tradicional", "regla": "Reponer hasta stock mínimo y evaluar precio que alcance 55% de margen bruto (umbral configurable en futura versión)", "alertas": alertas, "ajustes": ajustes, "limitacion": "No estima demanda futura ni utilidad neta; requiere revisión humana"}
+	return map[string]any{"metodo": "tradicional", "regla": "Reponer hasta stock mínimo y evaluar precio que alcance 55% de margen bruto (umbral configurable en futura versión)", "alertas": alertas, "ajustes": ajustes, "demanda_base": e.Evidencia.Demanda, "anomalias_base": e.Evidencia.Consumo, "impacto_base": e.Evidencia.Impacto, "limitacion": "Demanda: media de jornadas cerradas con pedidos observados, no validada; mermas no prueban anomalías físicas; no estima utilidad neta"}
 }
 
-const PromptVersion = "impacto-v1"
-const SystemPrompt = `Eres asesor de una silpanchería. Usa únicamente la entrada JSON agregada. Analiza el impacto de los precios de insumos, prioriza reposición y compara alternativas de precio/compra sin modificar nada. Las cifras deterministas del servidor son la autoridad. No inventes demanda, datos ni resultados. Responde SOLO un objeto JSON con diagnostico (texto), recomendaciones (lista de objetos con prioridad, referencia, accion, justificacion, impacto_estimado y alternativas como textos), limitaciones (lista de textos). Prioridad: alta, media o baja. Explica incertidumbre. Toda acción requiere revisión humana.`
+const PromptVersion = "cuatro-tareas-v3"
+const SystemPrompt = `Eres asesor de la silpanchería. Usa SOLO el JSON agregado del servidor, sin datos inventados. Completa las cuatro tareas separadas: compras inteligentes (cuánto y cuándo, stock mínimo, demanda observada, proveedor y precio; distingue reposición mínima de compra proyectada); predicción de demanda (una estimación entera no negativa para cada producto activo para la próxima jornada, usando promedio base e historial diario; si no hay días observados, devuelve cantidad null y explica falta de evidencia; confianza baja con pocos días; no confundir pedidos con ventas pagadas); detección de anomalías (contrasta consumo teórico y mermas por insumo en la misma fecha; no diagnostiques pérdida física sin conteo independiente, señala muestras pequeñas); impacto y precios (usa costos, márgenes, variación observada y efecto calculado de cada insumo, recomienda evaluar precio o proveedor). Las cifras deterministas son autoridad. En diagnostico resume; en tareas cada campo es texto concreto; en pronostico incluye producto_id, cantidad y fundamento; recomendaciones incluye prioridad alta/media/baja, referencia ID existente o general, accion, justificacion, impacto_estimado y alternativas como textos. Incluye limitaciones. No inventes cifras históricas ni asegures exactitud de pronósticos; toda decisión es humana. Responde exclusivamente JSON.`
 
 type Recomendacion struct {
 	Prioridad     string `json:"prioridad"`
@@ -103,6 +107,8 @@ type Recomendacion struct {
 	Alternativas  string `json:"alternativas"`
 }
 type ResultadoIA struct {
+	Tareas          TareasIA        `json:"tareas"`
+	Pronostico      []PronosticoIA  `json:"pronostico"`
 	Diagnostico     string          `json:"diagnostico"`
 	Recomendaciones []Recomendacion `json:"recomendaciones"`
 	Limitaciones    []string        `json:"limitaciones"`
@@ -117,8 +123,22 @@ func (c IAConfig) Analizar(ctx context.Context, e EntradaIA) (ResultadoIA, error
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 		return out, errors.New("IA_BASE_URL debe ser HTTPS sin credenciales ni parámetros")
 	}
-	u.Path = strings.TrimRight(u.Path, "/") + "/chat/completions"
-	body := map[string]any{"model": c.Model, "messages": []map[string]string{{"role": "system", "content": SystemPrompt}, {"role": "user", "content": raw(e)}}, "response_format": map[string]string{"type": "json_object"}}
+	gemini := u.Host == "generativelanguage.googleapis.com"
+	var body map[string]any
+	if gemini {
+		model := strings.TrimPrefix(c.Model, "models/")
+		if model == "" || strings.ContainsAny(model, "/?#: ") {
+			return out, errors.New("modelo Gemini inválido")
+		}
+		u.Path = "/v1beta/models/" + model + ":generateContent"
+		body = cuerpoGemini(e)
+	} else {
+		u.Path = strings.TrimRight(u.Path, "/") + "/chat/completions"
+		body = map[string]any{"model": c.Model, "messages": []map[string]string{{"role": "system", "content": SystemPrompt}, {"role": "user", "content": raw(e)}}, "response_format": map[string]string{"type": "json_object"}}
+		if u.Host == "api.openai.com" {
+			body["response_format"] = map[string]any{"type": "json_schema", "json_schema": map[string]any{"name": "analisis_valleos", "strict": true, "schema": esquemaIA(e)}}
+		}
+	}
 	b, err := json.Marshal(body)
 	if err != nil {
 		return out, err
@@ -127,7 +147,11 @@ func (c IAConfig) Analizar(ctx context.Context, e EntradaIA) (ResultadoIA, error
 	if err != nil {
 		return out, err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Key)
+	if gemini {
+		req.Header.Set("x-goog-api-key", c.Key)
+	} else {
+		req.Header.Set("Authorization", "Bearer "+c.Key)
+	}
 	req.Header.Set("Content-Type", "application/json")
 	timeout := c.Timeout
 	if timeout <= 0 {
@@ -142,20 +166,14 @@ func (c IAConfig) Analizar(ctx context.Context, e EntradaIA) (ResultadoIA, error
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		return out, fmt.Errorf("proveedor IA HTTP %d", res.StatusCode)
 	}
-	var r struct {
-		Choices []struct {
-			Message struct {
-				Content string `json:"content"`
-			} `json:"message"`
-		} `json:"choices"`
-	}
-	if err = json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&r); err != nil || len(r.Choices) == 0 {
-		return out, errors.New("respuesta IA inválida")
-	}
-	if err = json.Unmarshal([]byte(r.Choices[0].Message.Content), &out); err != nil {
-		return out, errors.New("JSON IA inválido")
+	out, err = leerRespuestaIA(io.LimitReader(res.Body, 1<<20), gemini)
+	if err != nil {
+		return out, err
 	}
 	if err = validarIA(out, e); err != nil {
+		return out, err
+	}
+	if err = validarTareas(out, e); err != nil {
 		return out, err
 	}
 	return out, nil
