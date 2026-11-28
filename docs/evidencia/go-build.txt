@@ -1,0 +1,4 @@
+mkdir -p dist
+cd backend && CGO_ENABLED=1 go build -trimpath -o ../dist/silpancheria-servidor-linux-amd64 ./cmd/api
+cd backend && CGO_ENABLED=1 go build -trimpath -o ../dist/migrar ./cmd/migrar
+cd backend && CGO_ENABLED=1 go build -trimpath -o ../dist/crear_usuario ./cmd/crear_usuario

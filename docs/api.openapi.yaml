@@ -1,0 +1,1924 @@
+openapi: 3.0.3
+info:
+  title: Silpanchería El Valle API
+  version: 0.1.0
+  description: API local. Importes en cadenas decimales BOB. Los históricos pueden
+    tener cliente y costo desconocidos. QR solo simulación.
+servers:
+- url: http://127.0.0.1:8080
+- url: http://10.42.0.1:8080
+security:
+- BearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Proceso activo
+      description: Público
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /ready:
+    get:
+      summary: Esquema PostgreSQL accesible
+      description: Público
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /api/v1/auth/login:
+    post:
+      summary: Iniciar sesión
+      description: Público
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+  /api/v1/auth/logout:
+    post:
+      summary: Revocar sesión
+      description: 'Permisos: cualquier usuario autenticado'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/usuarios/me:
+    get:
+      summary: Perfil
+      description: 'Permisos: cualquier usuario autenticado'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/usuarios:
+    get:
+      summary: Listar usuarios
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Crear usuario
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario:
+                  type: string
+                nombre:
+                  type: string
+                rol:
+                  type: string
+                  enum:
+                  - administrador
+                  - cajero
+                  - mesero
+                  - cocina
+                  - barra
+                password:
+                  type: string
+                  minLength: 12
+              required:
+              - usuario
+              - nombre
+              - rol
+              - password
+              additionalProperties: false
+  /api/v1/usuarios/{id}/estado:
+    patch:
+      summary: Activar/suspender usuario
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                activo:
+                  type: boolean
+              required:
+              - activo
+              additionalProperties: false
+  /api/v1/menu:
+    get:
+      summary: Menú versionado
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/sincronizacion/menu:
+    get:
+      summary: Menú versionado
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/mesas:
+    get:
+      summary: Mesas activas
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    numero:
+                      type: integer
+                    activo:
+                      type: boolean
+                  additionalProperties: false
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/recetas:
+    get:
+      summary: Recetas oficiales
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    producto_id:
+                      type: string
+                    insumo_id:
+                      type: string
+                    cantidad:
+                      type: integer
+                  additionalProperties: false
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/pedidos:
+    post:
+      summary: Crear pedido idempotente
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoEntrada'
+            example:
+              uuid: 11111111-0000-4000-8000-000000000101
+              nombre_cliente: Cliente
+              apellido_cliente: Demo 101
+              modalidad: mesa
+              mesa: 3
+              detalles:
+              - producto_id: PROD-01
+                cantidad: 6
+                precio_unitario_esperado: '28.00'
+              - producto_id: PROD-04
+                cantidad: 4
+                precio_unitario_esperado: '10.00'
+    get:
+      summary: Listar pedidos
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pedido'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 100
+          minimum: 1
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+  /api/v1/pedidos/{id}:
+    get:
+      summary: Consultar por UUID
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/pedidos/{id}/entrega:
+    post:
+      summary: Confirmar entrega
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/pedidos/{id}/cancelar:
+    post:
+      summary: Cancelar antes de preparación
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/comandas:
+    get:
+      summary: Listar comandas
+      description: 'Permisos: administrador, cajero, cocina, barra'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comanda'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 100
+          minimum: 1
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+  /api/v1/comandas/{id}:
+    get:
+      summary: Consultar comanda
+      description: 'Permisos: administrador, cajero, cocina, barra'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comanda'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/comandas/{id}/estado:
+    patch:
+      summary: Actualizar preparación
+      description: 'Permisos: administrador, cocina, barra'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comanda'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum:
+                  - en_preparacion
+                  - listo
+              required:
+              - estado
+              additionalProperties: false
+  /api/v1/sincronizacion/pedidos:
+    post:
+      summary: Sincronizar por lotes; revisar resultado individual
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resultados:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          format: uuid
+                        estado:
+                          type: string
+                          enum:
+                          - sincronizado
+                          - rechazado
+                        codigo:
+                          type: string
+                        mensaje:
+                          type: string
+                        pedido:
+                          $ref: '#/components/schemas/Pedido'
+                      additionalProperties: false
+                additionalProperties: false
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pedidos:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/PedidoEntrada'
+                  minItems: 1
+                  maxItems: 50
+              required:
+              - pedidos
+              additionalProperties: false
+  /api/v1/inventario:
+    get:
+      summary: Inventario actual
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Insumo'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/inventario/alertas:
+    get:
+      summary: Alertas de stock
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    nombre:
+                      type: string
+                    unidad:
+                      type: string
+                    stock:
+                      type: integer
+                    stock_minimo:
+                      type: integer
+                    faltante:
+                      type: integer
+                    costo_reposicion:
+                      type: string
+                      example: '28.00'
+                      pattern: ^[0-9]+(\.[0-9]{1,4})?$
+                  additionalProperties: false
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/inventario/movimientos:
+    get:
+      summary: Últimos 200 movimientos
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/proveedores:
+    get:
+      summary: Proveedores oficiales
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/compras:
+    get:
+      summary: Compras
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Registrar compra pendiente
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                  format: uuid
+                proveedor_id:
+                  type: string
+                detalles:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      insumo_id:
+                        type: string
+                      cantidad:
+                        type: integer
+                      costo_unitario:
+                        type: string
+                        example: '28.00'
+                        pattern: ^[0-9]+(\.[0-9]{1,4})?$
+                    required:
+                    - insumo_id
+                    - cantidad
+                    - costo_unitario
+                    additionalProperties: false
+              required:
+              - uuid
+              - proveedor_id
+              - detalles
+              additionalProperties: false
+  /api/v1/mermas:
+    get:
+      summary: Mermas
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Registrar merma
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                  format: uuid
+                insumo_id:
+                  type: string
+                cantidad:
+                  type: integer
+                motivo:
+                  type: string
+              required:
+              - uuid
+              - insumo_id
+              - cantidad
+              - motivo
+              additionalProperties: false
+  /api/v1/auditoria:
+    get:
+      summary: Auditoría
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/analisis:
+    get:
+      summary: Análisis guardados
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/analisis/{id}:
+    get:
+      summary: 'Detalle: array de 0 o 1'
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/reportes/ventas:
+    get:
+      summary: Pedidos y cobros
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reportes/rentabilidad:
+    get:
+      summary: Margen bruto teórico
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reportes/caja:
+    get:
+      summary: Cobros por método
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reportes/inventario:
+    get:
+      summary: Stock
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reportes/mermas:
+    get:
+      summary: Mermas agregadas
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/insumos/{id}/precios:
+    get:
+      summary: Historial de precios
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Cambiar precio de compra por unidad base
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                precio_unitario:
+                  type: string
+                  example: '28.00'
+                  pattern: ^[0-9]+(\.[0-9]{1,4})?$
+                observacion:
+                  type: string
+              required:
+              - precio_unitario
+              additionalProperties: false
+            example:
+              precio_unitario: '0.0560'
+              observacion: Caso oficial
+  /api/v1/costos/productos:
+    get:
+      summary: Costos y márgenes
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Costo'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/costos/productos/{id}:
+    get:
+      summary: Costo por producto
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Costo'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/costos/simular:
+    post:
+      summary: Simular margen sin cambiar precio
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                producto_id:
+                  type: string
+                precio:
+                  type: string
+                  example: '28.00'
+                  pattern: ^[0-9]+(\.[0-9]{1,4})?$
+              required:
+              - producto_id
+              - precio
+              additionalProperties: false
+  /api/v1/productos/{id}/precio:
+    patch:
+      summary: Cambiar precio venta
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                precio:
+                  type: string
+                  example: '28.00'
+                  pattern: ^[0-9]+(\.[0-9]{1,4})?$
+              required:
+              - precio
+              additionalProperties: false
+  /api/v1/compras/{id}/recibir:
+    post:
+      summary: Recepcionar compra
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/pedidos/{id}/pagos/efectivo:
+    post:
+      summary: Cobro completo en efectivo
+      description: 'Permisos: administrador, cajero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                  format: uuid
+                recibido:
+                  type: string
+                  example: '28.00'
+                  pattern: ^[0-9]+(\.[0-9]{1,4})?$
+              required:
+              - uuid
+              - recibido
+              additionalProperties: false
+  /api/v1/pedidos/{id}/pagos/qr:
+    post:
+      summary: Crear QR de simulación, no bancario
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  simulacion:
+                    type: boolean
+                  aviso:
+                    type: string
+                  contenido_qr:
+                    type: string
+                  pago:
+                    $ref: '#/components/schemas/Pago'
+                additionalProperties: false
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uuid:
+                  type: string
+                  format: uuid
+              required:
+              - uuid
+              additionalProperties: false
+  /api/v1/pagos/{id}/simular:
+    post:
+      summary: Estado de QR simulado
+      description: 'Permisos: administrador, cajero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum:
+                  - confirmado
+                  - por_verificar
+                  - vencido
+              required:
+              - estado
+              additionalProperties: false
+  /api/v1/pagos/{id}:
+    get:
+      summary: Consultar pago
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/pedidos/{id}/pagos:
+    get:
+      summary: Pagos del pedido
+      description: 'Permisos: administrador, cajero, mesero'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/analisis/tradicional:
+    post:
+      summary: Analizar snapshot; IA puede no estar disponible
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/analisis/ia:
+    post:
+      summary: Analizar snapshot; IA puede no estar disponible
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/analisis/comparar:
+    post:
+      summary: Analizar snapshot; IA puede no estar disponible
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/recomendaciones/{id}/revision:
+    post:
+      summary: Revisar análisis; no ejecuta acciones
+      description: 'Permisos: administrador'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OK'
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado:
+                  type: string
+                  enum:
+                  - aceptada
+                  - rechazada
+                nota:
+                  type: string
+              required:
+              - estado
+              additionalProperties: false
+  /api/v1/estado/servicios:
+    get:
+      summary: Estado/configuración de servicios
+      description: 'Permisos: cualquier usuario autenticado'
+      responses:
+        '200':
+          description: Éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/eventos:
+    get:
+      summary: SSE con Bearer y reconexión
+      description: 'Permisos: cualquier usuario autenticado'
+      responses:
+        '200':
+          description: SSE, reconectar cada 50 segundos
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          description: Error 400/401/403/404/409/429/500/503 según operación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Last-Event-ID
+        in: header
+        schema:
+          type: integer
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            codigo:
+              type: string
+            mensaje:
+              type: string
+          required:
+          - codigo
+          - mensaje
+          additionalProperties: false
+      required:
+      - error
+      additionalProperties: false
+    OK:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      additionalProperties: false
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        usuario:
+          type: string
+        nombre:
+          type: string
+        rol:
+          type: string
+          enum:
+          - administrador
+          - cajero
+          - mesero
+          - cocina
+          - barra
+      additionalProperties: false
+    Login:
+      type: object
+      properties:
+        usuario:
+          type: string
+        password:
+          type: string
+          format: password
+      required:
+      - usuario
+      - password
+      additionalProperties: false
+    Sesion:
+      type: object
+      properties:
+        token:
+          type: string
+        tipo:
+          type: string
+        expires_in:
+          type: integer
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+      additionalProperties: false
+    DetalleEntrada:
+      type: object
+      properties:
+        producto_id:
+          type: string
+        cantidad:
+          type: integer
+          minimum: 1
+          maximum: 100
+        precio_unitario_esperado:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        observaciones:
+          type: string
+      required:
+      - producto_id
+      - cantidad
+      - precio_unitario_esperado
+      additionalProperties: false
+    PedidoEntrada:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        nombre_cliente:
+          type: string
+          minLength: 1
+          maxLength: 100
+        apellido_cliente:
+          type: string
+          minLength: 1
+          maxLength: 100
+        modalidad:
+          type: string
+          enum:
+          - mesa
+          - para_llevar
+        mesa:
+          type: integer
+          nullable: true
+          minimum: 1
+        detalles:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleEntrada'
+          minItems: 1
+          maxItems: 50
+        observaciones:
+          type: string
+        dispositivo_id:
+          type: string
+        fecha_local:
+          type: string
+          format: date-time
+      required:
+      - uuid
+      - nombre_cliente
+      - apellido_cliente
+      - modalidad
+      - detalles
+      additionalProperties: false
+    Comanda:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pedido_id:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        area:
+          type: string
+          enum:
+          - cocina
+          - barra
+        estado:
+          type: string
+          enum:
+          - pendiente
+          - en_preparacion
+          - listo
+          - cancelado
+        mesa:
+          type: integer
+          nullable: true
+        detalles:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              producto_id:
+                type: string
+              nombre_producto:
+                type: string
+              cantidad:
+                type: integer
+              observaciones:
+                type: string
+            additionalProperties: false
+      additionalProperties: true
+    Pedido:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        numero:
+          type: string
+        nombre_cliente:
+          type: string
+          nullable: true
+        apellido_cliente:
+          type: string
+          nullable: true
+        usuario_id:
+          type: string
+          format: uuid
+          nullable: true
+        modalidad:
+          type: string
+        mesa:
+          type: integer
+          nullable: true
+        estado:
+          type: string
+          enum:
+          - aceptado
+          - entregado
+          - finalizado
+          - cancelado
+        estado_pago:
+          type: string
+          enum:
+          - pendiente
+          - esperando_confirmacion
+          - por_verificar
+          - confirmado
+          - vencido
+          - cancelado
+        total:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        costo_total:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+          nullable: true
+        costo_total_exacto:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+          nullable: true
+        ganancia_bruta:
+          type: string
+          nullable: true
+        margen_bruto:
+          type: string
+          nullable: true
+        historico:
+          type: boolean
+        listo:
+          type: boolean
+        detalles:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              producto_id:
+                type: string
+              nombre_producto:
+                type: string
+              area:
+                type: string
+                enum:
+                - cocina
+                - barra
+              cantidad:
+                type: integer
+              precio_unitario:
+                type: string
+                example: '28.00'
+                pattern: ^[0-9]+(\.[0-9]{1,4})?$
+              costo_unitario:
+                type: string
+                example: '28.00'
+                pattern: ^[0-9]+(\.[0-9]{1,4})?$
+                nullable: true
+              costo_unitario_exacto:
+                type: string
+                example: '28.00'
+                pattern: ^[0-9]+(\.[0-9]{1,4})?$
+                nullable: true
+              subtotal:
+                type: string
+                example: '28.00'
+                pattern: ^[0-9]+(\.[0-9]{1,4})?$
+              observaciones:
+                type: string
+            additionalProperties: false
+        comandas:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              area:
+                type: string
+                enum:
+                - cocina
+                - barra
+              estado:
+                type: string
+                enum:
+                - pendiente
+                - en_preparacion
+                - listo
+                - cancelado
+            additionalProperties: true
+      additionalProperties: true
+    Menu:
+      type: object
+      properties:
+        version:
+          type: integer
+        productos:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              nombre:
+                type: string
+              area:
+                type: string
+                enum:
+                - cocina
+                - barra
+              precio:
+                type: string
+                example: '28.00'
+                pattern: ^[0-9]+(\.[0-9]{1,4})?$
+            additionalProperties: false
+      additionalProperties: false
+    Insumo:
+      type: object
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        unidad:
+          type: string
+          enum:
+          - g
+          - ml
+          - unidad
+        proveedor_id:
+          type: string
+        stock:
+          type: integer
+        stock_minimo:
+          type: integer
+        costo_unitario:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        alerta:
+          type: boolean
+      additionalProperties: true
+    Costo:
+      type: object
+      properties:
+        id:
+          type: string
+        nombre:
+          type: string
+        precio:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        costo:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        costo_exacto:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        costo_para_llevar:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        margen_bruto:
+          type: string
+        margen_para_llevar:
+          type: string
+      additionalProperties: false
+    Pago:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        pedido_id:
+          type: string
+          format: uuid
+        usuario_id:
+          type: string
+          format: uuid
+        metodo:
+          type: string
+          enum:
+          - efectivo
+          - qr_simulado
+        importe:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+        recibido:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+          nullable: true
+        cambio:
+          type: string
+          example: '28.00'
+          pattern: ^[0-9]+(\.[0-9]{1,4})?$
+          nullable: true
+        estado:
+          type: string
+          enum:
+          - pendiente
+          - esperando_confirmacion
+          - por_verificar
+          - confirmado
+          - vencido
+          - cancelado
+        creado:
+          type: string
+        confirmado:
+          type: string
+          nullable: true
+      additionalProperties: false

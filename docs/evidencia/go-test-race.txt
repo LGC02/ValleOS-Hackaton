@@ -1,0 +1,10 @@
+cd backend && go test -race ./...
+?   	silpancheria.local/backend/cmd/api	[no test files]
+?   	silpancheria.local/backend/cmd/crear_usuario	[no test files]
+?   	silpancheria.local/backend/cmd/migrar	[no test files]
+?   	silpancheria.local/backend/internal/postgres	[no test files]
+?   	silpancheria.local/backend/migraciones	[no test files]
+ok  	silpancheria.local/backend/internal/aplicacion	1.016s
+ok  	silpancheria.local/backend/internal/dominio	1.014s
+ok  	silpancheria.local/backend/internal/seguridad	1.553s
+ok  	silpancheria.local/backend/internal/transporte	1.015s

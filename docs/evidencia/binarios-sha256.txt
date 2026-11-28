@@ -1,0 +1,3 @@
+2de70b2eb0e530a0f1c4c73852c320f53dbf4d84cfe9bfa5fafac9b25beda09e  dist/crear_usuario
+30e1427604b6f36faf72cc518863c27c085ec702e65898eefecd0272372f5936  dist/migrar
+7a6fec96720eebc73047b4f1c56196bb89852c8968287977a372d657e5e46152  dist/silpancheria-servidor-linux-amd64

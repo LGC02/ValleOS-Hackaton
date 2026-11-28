@@ -1,0 +1,32 @@
+cd backend && go test -v ./...
+?   	silpancheria.local/backend/cmd/api	[no test files]
+?   	silpancheria.local/backend/cmd/crear_usuario	[no test files]
+?   	silpancheria.local/backend/cmd/migrar	[no test files]
+?   	silpancheria.local/backend/internal/postgres	[no test files]
+=== RUN   TestTradicional
+--- PASS: TestTradicional (0.00s)
+=== RUN   TestIAInactivaYValidacion
+--- PASS: TestIAInactivaYValidacion (0.00s)
+=== RUN   TestPostgresEscenario
+    integracion_test.go:18: PostgreSQL real no configurado: SILPAN_TEST_DATABASE_URL
+--- SKIP: TestPostgresEscenario (0.00s)
+PASS
+ok  	silpancheria.local/backend/internal/aplicacion	0.007s
+=== RUN   TestEscenarioOficialDeterminista
+    dominio_test.go:138: Escenario determinista: Bs 504.00; costo Bs 233.75; carne 440g; naranja 500g; envases 92; dos alertas
+--- PASS: TestEscenarioOficialDeterminista (0.00s)
+=== RUN   TestValidacionesYConflictos
+--- PASS: TestValidacionesYConflictos (0.00s)
+=== RUN   TestDecimal
+--- PASS: TestDecimal (0.00s)
+PASS
+ok  	silpancheria.local/backend/internal/dominio	(cached)
+=== RUN   TestPassword
+--- PASS: TestPassword (0.58s)
+PASS
+ok  	silpancheria.local/backend/internal/seguridad	(cached)
+?   	silpancheria.local/backend/migraciones	[no test files]
+=== RUN   TestHTTPBasico
+--- PASS: TestHTTPBasico (0.00s)
+PASS
+ok  	silpancheria.local/backend/internal/transporte	0.007s
