@@ -1,0 +1,99 @@
+{
+  "precio_carne": "0.0560",
+  "pedidos": [
+    {
+      "uuid": "11111111-0000-4000-8000-000000000101",
+      "nombre_cliente": "Cliente",
+      "apellido_cliente": "Demo 101",
+      "modalidad": "mesa",
+      "mesa": 3,
+      "detalles": [
+        {
+          "producto_id": "PROD-01",
+          "cantidad": 6,
+          "precio_unitario_esperado": "28.00"
+        },
+        {
+          "producto_id": "PROD-04",
+          "cantidad": 4,
+          "precio_unitario_esperado": "10.00"
+        }
+      ]
+    },
+    {
+      "uuid": "11111111-0000-4000-8000-000000000102",
+      "nombre_cliente": "Cliente",
+      "apellido_cliente": "Demo 102",
+      "modalidad": "para_llevar",
+      "mesa": null,
+      "detalles": [
+        {
+          "producto_id": "PROD-01",
+          "cantidad": 4,
+          "precio_unitario_esperado": "28.00"
+        },
+        {
+          "producto_id": "PROD-03",
+          "cantidad": 4,
+          "precio_unitario_esperado": "22.00"
+        },
+        {
+          "producto_id": "PROD-05",
+          "cantidad": 2,
+          "precio_unitario_esperado": "8.00"
+        }
+      ]
+    },
+    {
+      "uuid": "11111111-0000-4000-8000-000000000103",
+      "nombre_cliente": "Cliente",
+      "apellido_cliente": "Demo 103",
+      "modalidad": "mesa",
+      "mesa": 1,
+      "detalles": [
+        {
+          "producto_id": "PROD-03",
+          "cantidad": 2,
+          "precio_unitario_esperado": "22.00"
+        },
+        {
+          "producto_id": "PROD-04",
+          "cantidad": 2,
+          "precio_unitario_esperado": "10.00"
+        },
+        {
+          "producto_id": "PROD-05",
+          "cantidad": 2,
+          "precio_unitario_esperado": "8.00"
+        }
+      ]
+    }
+  ],
+  "totales": [
+    "208.00",
+    "216.00",
+    "80.00"
+  ],
+  "stock_final": {
+    "INS-01": 440,
+    "INS-02": 3440,
+    "INS-03": 3720,
+    "INS-04": 44,
+    "INS-05": 1550,
+    "INS-06": 24,
+    "INS-07": 1820,
+    "INS-08": 1580,
+    "INS-09": 470,
+    "INS-10": 3500,
+    "INS-11": 500,
+    "INS-12": 44,
+    "INS-13": 92
+  },
+  "costos_actualizados": {
+    "PROD-01": "12.52",
+    "PROD-02": "17.00",
+    "PROD-03": "10.43",
+    "PROD-04": "3.60",
+    "PROD-05": "4.50"
+  }
+}

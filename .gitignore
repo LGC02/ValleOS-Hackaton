@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.log
+*.dump
+*.backup
+/dist/
+*.sqlite*
+.DS_Store

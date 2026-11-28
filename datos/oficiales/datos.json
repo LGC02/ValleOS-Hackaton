@@ -1,0 +1,412 @@
+{
+  "proveedores": [
+    {
+      "id": "PROV-01",
+      "nombre": "Frigorífico del Valle"
+    },
+    {
+      "id": "PROV-02",
+      "nombre": "Abarrotes Central"
+    },
+    {
+      "id": "PROV-03",
+      "nombre": "Agrícola Quillacollo"
+    },
+    {
+      "id": "PROV-04",
+      "nombre": "Avícola Tunari"
+    },
+    {
+      "id": "PROV-05",
+      "nombre": "Panadería La Espiga"
+    },
+    {
+      "id": "PROV-06",
+      "nombre": "Frutas del Trópico"
+    },
+    {
+      "id": "PROV-07",
+      "nombre": "Embotelladora Boliviana"
+    },
+    {
+      "id": "PROV-08",
+      "nombre": "EcoEmpaques SRL"
+    }
+  ],
+  "insumos": [
+    {
+      "id": "INS-01",
+      "nombre": "Carne de res (filete para apanar)",
+      "unidad": "g",
+      "proveedor_id": "PROV-01",
+      "costo_unitario": "0.0480",
+      "stock": 2500,
+      "stock_minimo": 1500
+    },
+    {
+      "id": "INS-02",
+      "nombre": "Arroz blanco",
+      "unidad": "g",
+      "proveedor_id": "PROV-02",
+      "costo_unitario": "0.0080",
+      "stock": 5000,
+      "stock_minimo": 2000
+    },
+    {
+      "id": "INS-03",
+      "nombre": "Papa blanca",
+      "unidad": "g",
+      "proveedor_id": "PROV-03",
+      "costo_unitario": "0.0060",
+      "stock": 6000,
+      "stock_minimo": 2500
+    },
+    {
+      "id": "INS-04",
+      "nombre": "Huevo fresco de granja",
+      "unidad": "unidad",
+      "proveedor_id": "PROV-04",
+      "costo_unitario": "0.9000",
+      "stock": 60,
+      "stock_minimo": 24
+    },
+    {
+      "id": "INS-05",
+      "nombre": "Pan molido (para apanar)",
+      "unidad": "g",
+      "proveedor_id": "PROV-05",
+      "costo_unitario": "0.0140",
+      "stock": 2000,
+      "stock_minimo": 800
+    },
+    {
+      "id": "INS-06",
+      "nombre": "Pan marraqueta / redondo grande",
+      "unidad": "unidad",
+      "proveedor_id": "PROV-05",
+      "costo_unitario": "1.2000",
+      "stock": 30,
+      "stock_minimo": 12
+    },
+    {
+      "id": "INS-07",
+      "nombre": "Tomate fresco (para sarza)",
+      "unidad": "g",
+      "proveedor_id": "PROV-03",
+      "costo_unitario": "0.0080",
+      "stock": 2500,
+      "stock_minimo": 1000
+    },
+    {
+      "id": "INS-08",
+      "nombre": "Cebolla roja (para sarza)",
+      "unidad": "g",
+      "proveedor_id": "PROV-03",
+      "costo_unitario": "0.0070",
+      "stock": 2000,
+      "stock_minimo": 800
+    },
+    {
+      "id": "INS-09",
+      "nombre": "Locoto fresco (para sarza)",
+      "unidad": "g",
+      "proveedor_id": "PROV-03",
+      "costo_unitario": "0.0150",
+      "stock": 600,
+      "stock_minimo": 200
+    },
+    {
+      "id": "INS-10",
+      "nombre": "Aceite vegetal de fritura",
+      "unidad": "ml",
+      "proveedor_id": "PROV-02",
+      "costo_unitario": "0.0160",
+      "stock": 4000,
+      "stock_minimo": 1500
+    },
+    {
+      "id": "INS-11",
+      "nombre": "Naranja fresca para jugo",
+      "unidad": "g",
+      "proveedor_id": "PROV-06",
+      "costo_unitario": "0.0072",
+      "stock": 3500,
+      "stock_minimo": 2000
+    },
+    {
+      "id": "INS-12",
+      "nombre": "Soda / Gaseosa botella 500 ml",
+      "unidad": "unidad",
+      "proveedor_id": "PROV-07",
+      "costo_unitario": "4.5000",
+      "stock": 48,
+      "stock_minimo": 20
+    },
+    {
+      "id": "INS-13",
+      "nombre": "Envase desechable (solo para llevar)",
+      "unidad": "unidad",
+      "proveedor_id": "PROV-08",
+      "costo_unitario": "0.8000",
+      "stock": 100,
+      "stock_minimo": 30
+    }
+  ],
+  "productos": [
+    {
+      "id": "PROD-01",
+      "nombre": "Silpancho Clásico Cochabambino",
+      "area": "cocina",
+      "precio": "28.00",
+      "receta": {
+        "INS-01": 140,
+        "INS-02": 120,
+        "INS-03": 180,
+        "INS-04": 1,
+        "INS-05": 30,
+        "INS-07": 50,
+        "INS-08": 30,
+        "INS-09": 10,
+        "INS-10": 35
+      }
+    },
+    {
+      "id": "PROD-02",
+      "nombre": "Silpancho Especial (Doble Huevo y Extra Carne)",
+      "area": "cocina",
+      "precio": "35.00",
+      "receta": {
+        "INS-01": 200,
+        "INS-02": 120,
+        "INS-03": 180,
+        "INS-04": 2,
+        "INS-05": 40,
+        "INS-07": 50,
+        "INS-08": 30,
+        "INS-09": 10,
+        "INS-10": 40
+      }
+    },
+    {
+      "id": "PROD-03",
+      "nombre": "Trancapecho (Silpancho en Pan)",
+      "area": "cocina",
+      "precio": "22.00",
+      "receta": {
+        "INS-06": 1,
+        "INS-01": 110,
+        "INS-02": 60,
+        "INS-03": 80,
+        "INS-04": 1,
+        "INS-05": 25,
+        "INS-07": 30,
+        "INS-08": 20,
+        "INS-09": 5,
+        "INS-10": 25
+      }
+    },
+    {
+      "id": "PROD-04",
+      "nombre": "Jugo de Naranja Natural (400 ml)",
+      "area": "barra",
+      "precio": "10.00",
+      "receta": {
+        "INS-11": 500
+      }
+    },
+    {
+      "id": "PROD-05",
+      "nombre": "Soda / Gaseosa Personal (500 ml)",
+      "area": "barra",
+      "precio": "8.00",
+      "receta": {
+        "INS-12": 1
+      }
+    }
+  ],
+  "precios_historicos": [
+    {
+      "id": "PH-01",
+      "insumo_id": "INS-01",
+      "proveedor_id": "PROV-01",
+      "fecha": "2026-11-06",
+      "precio_unitario": "0.0460",
+      "observacion": "Inicio de mes",
+      "aplicado": true
+    },
+    {
+      "id": "PH-02",
+      "insumo_id": "INS-01",
+      "proveedor_id": "PROV-01",
+      "fecha": "2026-11-13",
+      "precio_unitario": "0.0480",
+      "observacion": "Ajuste quincenal",
+      "aplicado": true
+    },
+    {
+      "id": "PH-03",
+      "insumo_id": "INS-01",
+      "proveedor_id": "PROV-01",
+      "fecha": "2026-11-20",
+      "precio_unitario": "0.0480",
+      "observacion": "Estable",
+      "aplicado": true
+    },
+    {
+      "id": "PH-04",
+      "insumo_id": "INS-01",
+      "proveedor_id": "PROV-01",
+      "fecha": "2026-11-27",
+      "precio_unitario": "0.0560",
+      "observacion": "Alza caso práctico",
+      "aplicado": false
+    },
+    {
+      "id": "PH-05",
+      "insumo_id": "INS-03",
+      "proveedor_id": "PROV-03",
+      "fecha": "2026-11-10",
+      "precio_unitario": "0.0055",
+      "observacion": "Papa blanca",
+      "aplicado": true
+    },
+    {
+      "id": "PH-06",
+      "insumo_id": "INS-03",
+      "proveedor_id": "PROV-03",
+      "fecha": "2026-11-20",
+      "precio_unitario": "0.0060",
+      "observacion": "Papa blanca",
+      "aplicado": true
+    },
+    {
+      "id": "PH-07",
+      "insumo_id": "INS-04",
+      "proveedor_id": "PROV-04",
+      "fecha": "2026-11-12",
+      "precio_unitario": "0.8500",
+      "observacion": "Huevo fresco",
+      "aplicado": true
+    },
+    {
+      "id": "PH-08",
+      "insumo_id": "INS-04",
+      "proveedor_id": "PROV-04",
+      "fecha": "2026-11-22",
+      "precio_unitario": "0.9000",
+      "observacion": "Huevo fresco",
+      "aplicado": true
+    },
+    {
+      "id": "PH-09",
+      "insumo_id": "INS-10",
+      "proveedor_id": "PROV-02",
+      "fecha": "2026-11-15",
+      "precio_unitario": "0.0160",
+      "observacion": "Aceite vegetal",
+      "aplicado": true
+    },
+    {
+      "id": "PH-10",
+      "insumo_id": "INS-11",
+      "proveedor_id": "PROV-06",
+      "fecha": "2026-11-15",
+      "precio_unitario": "0.0072",
+      "observacion": "Naranja fresca",
+      "aplicado": true
+    }
+  ],
+  "mermas": [
+    {
+      "id": "MER-01",
+      "fecha": "2026-11-22",
+      "insumo_id": "INS-07",
+      "cantidad": 250,
+      "motivo": "Tomate sobre-madurado descartado en limpieza"
+    },
+    {
+      "id": "MER-02",
+      "fecha": "2026-11-23",
+      "insumo_id": "INS-08",
+      "cantidad": 180,
+      "motivo": "Descarte de capas externas dañadas"
+    },
+    {
+      "id": "MER-03",
+      "fecha": "2026-11-24",
+      "insumo_id": "INS-10",
+      "cantidad": 350,
+      "motivo": "Recambio de aceite quemado en freidora"
+    },
+    {
+      "id": "MER-04",
+      "fecha": "2026-11-25",
+      "insumo_id": "INS-04",
+      "cantidad": 2,
+      "motivo": "Huevos quebrados durante recepción"
+    },
+    {
+      "id": "MER-05",
+      "fecha": "2026-11-26",
+      "insumo_id": "INS-11",
+      "cantidad": 400,
+      "motivo": "Naranjas con daño en cáscara"
+    },
+    {
+      "id": "MER-06",
+      "fecha": "2026-11-27",
+      "insumo_id": "INS-01",
+      "cantidad": 180,
+      "motivo": "Recorte de nervios y grasa no aprovechable"
+    }
+  ],
+  "pedidos_historicos": [
+    {
+      "numero": "PED-098",
+      "fecha": "2026-11-27T13:10:00-04:00",
+      "mesa": 2,
+      "modalidad": "mesa",
+      "estado": "entregado",
+      "detalles": [
+        {
+          "producto_id": "PROD-01",
+          "cantidad": 2,
+          "precio_unitario": "28.00"
+        },
+        {
+          "producto_id": "PROD-04",
+          "cantidad": 2,
+          "precio_unitario": "10.00"
+        }
+      ]
+    },
+    {
+      "numero": "PED-099",
+      "fecha": "2026-11-27T13:25:00-04:00",
+      "mesa": null,
+      "modalidad": "para_llevar",
+      "estado": "entregado",
+      "detalles": [
+        {
+          "producto_id": "PROD-02",
+          "cantidad": 2,
+          "precio_unitario": "35.00"
+        }
+      ]
+    },
+    {
+      "numero": "PED-100",
+      "fecha": "2026-11-27T13:40:00-04:00",
+      "mesa": 4,
+      "modalidad": "mesa",
+      "estado": "entregado",
+      "detalles": [
+        {
+          "producto_id": "PROD-03",
+          "cantidad": 3,
+          "precio_unitario": "22.00"
+        }
+      ]
+    }
+  ]
+}
