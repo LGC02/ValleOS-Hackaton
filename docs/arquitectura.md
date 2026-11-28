@@ -2,8 +2,8 @@
 
 ```mermaid
 flowchart TD
-  A[Android / SQLite futuro] -->|REST y SSE LAN| B[API Go]
-  C[Windows / Linux / Web futuros] -->|REST y SSE LAN| B
+  A[Navegadores móviles y de escritorio] -->|HTTP privado LAN o HTTPS público| W[Servidor web y proxy Go]
+  W -->|REST loopback| B[API Go]
   B --> D[Aplicación y dominio determinista]
   D --> E[(PostgreSQL local)]
   D --> F[Adaptador IA externo HTTPS]

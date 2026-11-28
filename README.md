@@ -1,6 +1,6 @@
 # Silpanchería El Valle — backend v0.1.0
 
-Hackathon Cochabamba 2026. Núcleo para pedidos, comandas, inventario, costos y apoyo a decisiones. **Primera entrega: código compilable y pruebas locales; integración PostgreSQL real pendiente de ejecución en Debian.** No contiene todavía GUI, APK ni aplicaciones de escritorio. La API será compartida por React, Capacitor/SQLite y Wails.
+Hackathon Cochabamba 2026. Núcleo para pedidos, comandas, inventario, costos y apoyo a decisiones. **ValleOS es una aplicación exclusivamente web responsive para celulares y computadoras.** El frontend V1 se encuentra en `frontend/`; usa HTML, CSS y JavaScript y un proxy Go hacia la API. APK y aplicaciones de escritorio nativas quedan fuera del alcance.
 
 ## 1. Dependencias e instalación (Debian amd64)
 Desde la carpeta descomprimida:
@@ -137,9 +137,13 @@ Editar `.env`: `IA_HABILITADA=true`, `IA_BASE_URL` HTTPS compatible con `/chat/c
 
 - `docs/api.openapi.yaml`: contratos reales.
 - `docs/arquitectura.md`, `docs/reglas_negocio.md`: decisiones, diagramas.
-- `docs/sincronizacion_offline.md`: futuro cliente APK.
+- `docs/sincronizacion_offline.md`: contrato de sincronización web.
 - `docs/evaluacion_ia.md`: protocolo de evidencia IA.
 - `docs/progreso.md`: limitaciones.
 - `datos/oficiales/datos.json` y `datos/evaluacion/escenario.json`: referencia.
 
 No se incluyen secretos, historial Git fabricado ni código de otro reto. Revisar y registrar cambios reales en el repositorio del equipo durante la competencia.
+
+## 9. Acceso web para la evaluación
+
+Ver `frontend/README.md` para ejecutar el servidor web. Backend en loopback `127.0.0.1:8080`; frontend en `127.0.0.1:5173`, o en `10.42.0.1:5173` dentro de RESTO-LOCAL. La operación en LAN no requiere Internet; la IA externa y el acceso público sí. El enlace HTTPS público es un entregable pendiente de verificación desde otro dispositivo. No exponer PostgreSQL ni el backend directamente. Utilizar cuentas y datos ficticios exclusivos de demostración.

@@ -22,6 +22,11 @@ const tests = `
  saveQueue([{p,estado:'pendiente'}]);globalThis.fetch=async()=>({ok:true,json:async()=>({resultados:[{uuid:p.uuid,estado:'rechazado',codigo:'stock_insuficiente',mensaje:'Sin stock'}]})});await syncQueue();assert.equal(queue()[0].estado,'conflicto');
  for(const role of Object.keys(navs)){user={id:role,rol:role,nombre:'Demo'};view=navs[role][0][0];data={};shell();assert.ok(app.innerHTML.includes('ValleOS'));}
  assert.ok(resultCard({ia:{estado:'no_disponible',motivo:'IA sin configurar'}}).includes('No se simulan respuestas'));
+ const comparison={tradicional:{duracion_ms:1,resultado:{alertas:[{insumo_id:'INS-01'},{insumo_id:'INS-11'}],ajustes:[{producto_id:'PROD-02'}]}},ia:{estado:'generado',duracion_ms:250,resultado:{recomendaciones:[{referencia:'INS-01'},{referencia:'INS-01'},{referencia:'PROD-02'},{referencia:'general'}]}}};
+ const evidence=comparisonEvidence(comparison);assert.ok(evidence.includes('2/3'));assert.ok(evidence.includes('INS-11'));assert.ok(evidence.includes('250 ms'));assert.ok(evidence.includes('no exactitud'));
+ assert.equal(comparisonEvidence({tradicional:comparison.tradicional,ia:{estado:'no_disponible'}}),'');
+ assert.ok(comparisonEvidence({...comparison,tradicional:{duracion_ms:0,resultado:{alertas:[],ajustes:[]}}}).includes('No aplica'));
+ console.log('PASS: comparación, cobertura de IDs únicos, ausencia de IA y sin alertas');
  console.log('PASS: UUID, escape, total estimado, nombre/apellido, cola y reintento, conflicto, 5 roles y ausencia de IA');
 })()`;
 vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../web/app.js'),'utf8')+'\n'+tests,ctx).catch(e=>{console.error(e);process.exitCode=1});

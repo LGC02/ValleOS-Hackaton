@@ -9,3 +9,5 @@
 - Cocina y barra por área; mesero solo sus pedidos; efectivo por caja/admin. IA externa opcional en disponibilidad pero obligatoria para completar la evaluación. Nunca cambia datos; no enviar nombres de clientes.
 - No modificar red local, bases ajenas, ni requerir sudo sin autorización. No publicar secretos. Usar test DB independiente y registrar pruebas realmente ejecutadas.
 - Mantener `docs/api.openapi.yaml` sincronizado. No generar GUI hasta revisar y estabilizar contrato. Registrar commits reales durante desarrollo; no falsificar evidencia.
+
+- Alcance actualizado: exclusivamente web responsive. No crear APK, .exe ni aplicaciones gráficas nativas. Conservar el backend Go y el frontend actual; priorizar IA real, evidencia comparativa y acceso público HTTPS.

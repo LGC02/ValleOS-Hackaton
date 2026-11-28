@@ -10,3 +10,7 @@ Para comparar, ejecutar el escenario oficial en una base demo limpia. Configurar
 | Naranja | 500 g, faltante 1500 g, reposición mínima Bs 10.80 | detección, cantidad correcta |
 | Precios | clásico 12.52 / especial 17.00 / tranca 10.43 | costos y márgenes correctos |
 | Alternativas | revisar precio o compra, no cambios autónomos | utilidad y factibilidad humana |
+
+## Evidencia visible en la web
+
+La comparación presenta duración de ambos métodos y cobertura de referencias: IDs únicos de insumos/productos señalados por reglas que aparecen como referencia de una recomendación de IA, divididos entre los IDs únicos señalados por reglas. Si no existen alertas ni ajustes, la cobertura no aplica. No mide exactitud de texto libre, no evalúa recomendaciones adicionales y no demuestra superioridad. Solo aparece cuando ambos métodos terminan con éxito. Revisar manualmente las cantidades y costos frente a la tabla de referencia.
