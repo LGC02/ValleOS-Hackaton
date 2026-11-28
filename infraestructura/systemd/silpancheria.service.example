@@ -1,0 +1,17 @@
+[Unit]
+Description=Silpanchería El Valle API
+After=network-online.target postgresql.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=silpan
+WorkingDirectory=/opt/silpancheria
+EnvironmentFile=/opt/silpancheria/.env
+ExecStart=/opt/silpancheria/dist/silpancheria-servidor-linux-amd64
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target
